@@ -24,10 +24,16 @@ export default function MessageBubble({ message }) {
         <div className="marginalia">
           <div className="marginalia-label">Grounded in</div>
           {message.sources.map((s, i) => (
-            <div className="source-note" key={i}>
+            <div
+              className="source-note"
+              key={i}
+              style={message.cited && !message.cited.includes(s.n) ? { opacity: 0.5 } : undefined}
+            >
               <span className="source-name">
-                {s.source} · p.{s.page}
+                [{s.n}] {s.source} · p.{s.page}
+                {typeof s.chunk_index === 'number' ? ` · chunk ${s.chunk_index}` : ''}
                 {typeof s.relevance === 'number' ? ` · ${Math.round(s.relevance * 100)}%` : ''}
+                {message.cited?.includes(s.n) ? ' · cited' : ''}
               </span>
               <span className="source-snippet">“{s.snippet}”</span>
             </div>

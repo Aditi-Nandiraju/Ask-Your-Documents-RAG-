@@ -39,7 +39,7 @@ export default function ChatWindow({ activeSource, hasDocuments }) {
         } else if (event.type === 'done') {
           setMessages((m) => {
             const copy = [...m]
-            copy[copy.length - 1] = { ...copy[copy.length - 1], streaming: false }
+            copy[copy.length - 1] = { ...copy[copy.length - 1], streaming: false, cited: event.cited }
             return copy
           })
         }
@@ -72,7 +72,7 @@ export default function ChatWindow({ activeSource, hasDocuments }) {
       if (m.role === 'user') return `You: ${m.content}`
       let text = `Assistant: ${m.content}`
       if (m.sources && m.sources.length > 0) {
-        text += '\n' + m.sources.map((s) => `  Source: ${s.source} · p.${s.page}`).join('\n')
+        text += '\n' + m.sources.map((s) => `  [${s.n}] ${s.source} · p.${s.page} · chunk ${s.chunk_index}`).join('\n')
       }
       return text
     })
