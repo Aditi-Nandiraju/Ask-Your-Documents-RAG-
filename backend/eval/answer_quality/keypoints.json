@@ -1,0 +1,990 @@
+{
+  "reference": "Unit IV – Model Evaluation & Hyper-parameter Tuning 10-Mark Answers (1).pdf",
+  "rules": [
+    "5–10 atomic key points per reference answer.",
+    "Every point carries a source_quote copied verbatim from the reference PDF's text layer; `verify` checks each one.",
+    "Points marked '(not in slides)' are excluded (MAE, MSE, R²).",
+    "Content that exists only as images (formula images, figures, diagrams, the confusion-matrix image, 'Image — …' placeholders) is excluded: only the text layer is used.",
+    "Draft for review: edit, add or delete points freely, then re-run `verify`."
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "title": "K-Fold Cross-Validation and how it improves on hold-out",
+      "key_points": [
+        {
+          "id": "Q1.1",
+          "point": "A single hold-out split gives an unstable estimate: performance depends on which samples land in the test set.",
+          "source_quote": "performance depends on which samples happen to land in the test set",
+          "slide_support": "text",
+          "slide_page": 13,
+          "slide_quote": "can give unstable results since performance depends on how the data is split",
+          "slide_note": ""
+        },
+        {
+          "id": "Q1.2",
+          "point": "Reusing the same test set for model selection makes the model indirectly learn from it and overfit.",
+          "source_quote": "test set is reused many times for model selection, the model indirectly",
+          "slide_support": "text",
+          "slide_page": 11,
+          "slide_quote": "If the same test data is reused multiple times, it may lead to overfitting",
+          "slide_note": ""
+        },
+        {
+          "id": "Q1.3",
+          "point": "The training data is randomly split into k equal folds without replacement.",
+          "point_slides": "The data is divided into k equal parts (folds).",
+          "source_quote": "Randomly split the training dataset into k equal folds (no replacement)",
+          "slide_support": "partial",
+          "slide_page": 13,
+          "slide_quote": "The dataset is divided into k equal parts (folds)",
+          "slide_note": "slides don't say 'randomly' or 'without replacement'"
+        },
+        {
+          "id": "Q1.4",
+          "point": "In each iteration, k − 1 folds are used for training and the remaining fold for testing.",
+          "source_quote": "use k − 1 folds for training and the remaining 1 fold for testing",
+          "slide_support": "text",
+          "slide_page": 13,
+          "slide_quote": "folds are used for training and 1 fold for testing",
+          "slide_note": ""
+        },
+        {
+          "id": "Q1.5",
+          "point": "This is repeated k times so every fold is the test fold exactly once.",
+          "source_quote": "Repeat k times so every fold is the test fold exactly once",
+          "slide_support": "text",
+          "slide_page": 13,
+          "slide_quote": "The process is repeated k times",
+          "slide_note": ""
+        },
+        {
+          "id": "Q1.6",
+          "point": "The final performance estimate is the average of the k fold scores.",
+          "source_quote": "The final performance estimate is the average of the k scores",
+          "slide_support": "text",
+          "slide_page": 13,
+          "slide_quote": "results are averaged for a more robust performance estimate",
+          "slide_note": ""
+        },
+        {
+          "id": "Q1.7",
+          "point": "A larger k lowers bias but increases computation time and variance (k = 10 is the common default).",
+          "source_quote": "Larger k lowers bias but increases computation time and variance",
+          "slide_support": "text",
+          "slide_page": 16,
+          "slide_quote": "Increasing k lowers bias but increases computation time and variance",
+          "slide_note": ""
+        },
+        {
+          "id": "Q1.8",
+          "point": "Stratified k-fold keeps the same class distribution in each fold as in the whole dataset.",
+          "source_quote": "each fold keeps the same class distribution as the whole dataset",
+          "slide_support": "text",
+          "slide_page": 17,
+          "slide_quote": "each fold maintains the same class distribution as the overall dataset",
+          "slide_note": ""
+        },
+        {
+          "id": "Q1.9",
+          "point": "Slide example: 10-fold CV of pipe_lr on the Breast Cancer data gives accuracy 0.950 ± 0.029.",
+          "source_quote": "CV accuracy = 0.950 ± 0.029",
+          "slide_support": "image_only",
+          "slide_page": 18,
+          "slide_quote": null,
+          "slide_note": "0.950 ± 0.029 appears only in code-output screenshots (slides 18–19)"
+        },
+        {
+          "id": "Q1.10",
+          "point": "After tuning with k-fold, the model is retrained on the full training set and evaluated once on an independent test set.",
+          "source_quote": "the model is retrained on the full training set and evaluated once on an independent test set",
+          "slide_support": "text",
+          "slide_page": 14,
+          "slide_quote": "After tuning, the model is retrained on the full training set and tested once on an independent test set",
+          "slide_note": ""
+        }
+      ]
+    },
+    {
+      "id": "Q2",
+      "title": "Importance of model performance measures; classification vs. regression metrics",
+      "key_points": [
+        {
+          "id": "Q2.1",
+          "point": "Performance measures estimate how the model will perform on unseen data (generalisation).",
+          "point_slides": "Cross-validation is used to estimate a model's performance on unseen data.",
+          "source_quote": "they tell us how the model will perform on unseen data",
+          "slide_support": "partial",
+          "slide_page": 10,
+          "slide_quote": "estimate a model’s performance on unseen data",
+          "slide_note": "slides say this of cross-validation, not of performance measures in general"
+        },
+        {
+          "id": "Q2.2",
+          "point": "Comparing training and validation scores diagnoses underfitting (both low) or overfitting (large gap).",
+          "source_quote": "comparing training and validation scores reveals underfitting",
+          "slide_support": "text",
+          "slide_page": 22,
+          "slide_quote": "large gap between training and validation accuracy",
+          "slide_note": ""
+        },
+        {
+          "id": "Q2.3",
+          "point": "Model selection and hyperparameter tuning (grid search, cross-validation) need a metric to pick the best option.",
+          "point_slides": "A scoring metric other than accuracy can be used in grid search via the scoring parameter.",
+          "source_quote": "grid search and cross-validation need a metric",
+          "slide_support": "partial",
+          "slide_page": 52,
+          "slide_quote": "we can use a different scoring metric other than accuracy in GridSearch via the scoring parameter",
+          "slide_note": "slides show the scoring parameter but don't argue that tuning needs a metric"
+        },
+        {
+          "id": "Q2.4",
+          "point": "Different errors have different real costs, e.g. a missed malignant tumour (false negative) vs. a false alarm (false positive).",
+          "source_quote": "missing a malignant tumour (false negative)",
+          "slide_support": "text",
+          "slide_page": 49,
+          "slide_quote": "it is also important to decrease the number of benign tumors that were incorrectly classified as malignant",
+          "slide_note": ""
+        },
+        {
+          "id": "Q2.5",
+          "point": "With class imbalance, accuracy can look high while the minority class is ignored.",
+          "point_slides": "TPR and FPR are especially useful for imbalanced class problems.",
+          "source_quote": "accuracy can look high while the minority class is ignored",
+          "slide_support": "partial",
+          "slide_page": 49,
+          "slide_quote": "especially useful for imbalanced class problems",
+          "slide_note": "slides don't say accuracy can look high while the minority class is ignored"
+        },
+        {
+          "id": "Q2.6",
+          "point": "Classification metrics are built from the confusion matrix (TP, TN, FP, FN).",
+          "source_quote": "All are built from the confusion matrix",
+          "slide_support": "text",
+          "slide_page": 43,
+          "slide_quote": "reports the counts of the true positive, true negative, false positive, and false negative",
+          "slide_note": ""
+        },
+        {
+          "id": "Q2.7",
+          "point": "The ROC curve plots TPR vs. FPR across thresholds; AUC = 1.0 is perfect and 0.5 is random guessing.",
+          "source_quote": "plots TPR vs. FPR across thresholds",
+          "slide_support": "text",
+          "slide_page": 53,
+          "slide_quote": "plotting the True Positive Rate (TPR) vs. False Positive Rate (FPR) at different thresholds",
+          "slide_note": ""
+        },
+        {
+          "id": "Q2.8",
+          "point": "RMSE measures the average magnitude of errors, weights large errors more and is sensitive to outliers.",
+          "point_slides": "RMSE is sensitive to outliers because it is based on the mean.",
+          "source_quote": "average magnitude of errors, weighting large errors more; sensitive to outliers",
+          "slide_support": "partial",
+          "slide_page": 72,
+          "slide_quote": "RMSE (Root Mean Squared Error) is widely used but sensitive to outliers",
+          "slide_note": "'weights large errors more' is only on slide 71, which is an image"
+        },
+        {
+          "id": "Q2.9",
+          "point": "Quantiles of errors (e.g. median, IQR) are robust to outliers.",
+          "source_quote": "Quantiles of errors (e.g. median, IQR): robust to outliers",
+          "slide_support": "text",
+          "slide_page": 72,
+          "slide_quote": "Quantiles (percentiles) are more robust to extreme values",
+          "slide_note": ""
+        },
+        {
+          "id": "Q2.10",
+          "point": "MAPE (median absolute percentage error) expresses relative error as a percentage.",
+          "source_quote": "Median Absolute Percentage Error (MAPE): relative error as a percentage",
+          "slide_support": "image_only",
+          "slide_page": 73,
+          "slide_quote": null,
+          "slide_note": "the MAPE slide (73) has no text layer"
+        }
+      ]
+    },
+    {
+      "id": "Q3",
+      "title": "Debugging algorithms with learning curves and validation curves",
+      "key_points": [
+        {
+          "id": "Q3.1",
+          "point": "Both curves plot training accuracy against validation accuracy to diagnose high bias or high variance.",
+          "source_quote": "Both plot training accuracy against validation accuracy",
+          "slide_support": "text",
+          "slide_page": 22,
+          "slide_quote": "By plotting training vs. validation accuracy against training set size",
+          "slide_note": ""
+        },
+        {
+          "id": "Q3.2",
+          "point": "A learning curve plots accuracy against the number of training samples.",
+          "source_quote": "against the number of training samples",
+          "slide_support": "text",
+          "slide_page": 22,
+          "slide_quote": "against training set size",
+          "slide_note": ""
+        },
+        {
+          "id": "Q3.3",
+          "point": "High bias (underfitting): both accuracies are low and adding more data does not help.",
+          "point_slides": "High bias (underfitting): both training and validation accuracy are low.",
+          "source_quote": "Adding more data does not help",
+          "slide_support": "partial",
+          "slide_page": 24,
+          "slide_quote": "Both training and validation accuracy are low",
+          "slide_note": "'adding more data does not help' is only visible in the slide 23 figure"
+        },
+        {
+          "id": "Q3.4",
+          "point": "Fix for high bias: increase model complexity, add features, or reduce regularization.",
+          "source_quote": "increase model complexity, add or construct more features, or reduce regularization",
+          "slide_support": "text",
+          "slide_page": 24,
+          "slide_quote": "Increase model complexity, add features, or reduce regularization",
+          "slide_note": ""
+        },
+        {
+          "id": "Q3.5",
+          "point": "High variance (overfitting): training accuracy is very high with a large gap to validation accuracy.",
+          "source_quote": "Training accuracy is very high but there is a large gap to validation accuracy",
+          "slide_support": "text",
+          "slide_page": 24,
+          "slide_quote": "High training accuracy but low validation accuracy",
+          "slide_note": ""
+        },
+        {
+          "id": "Q3.6",
+          "point": "Fix for high variance: more training data, simpler model, more regularization, or feature selection.",
+          "source_quote": "collect more training data, reduce model complexity, increase regularization",
+          "slide_support": "text",
+          "slide_page": 24,
+          "slide_quote": "Use more data, reduce model complexity, increase regularization, or apply feature selection",
+          "slide_note": ""
+        },
+        {
+          "id": "Q3.7",
+          "point": "A validation curve varies a model parameter (e.g. C) instead of the training-set size.",
+          "source_quote": "instead of sample size we vary a model parameter",
+          "slide_support": "text",
+          "slide_page": 29,
+          "slide_quote": "we vary the values of the model parameters",
+          "slide_note": ""
+        },
+        {
+          "id": "Q3.8",
+          "point": "Small C (strong regularization) makes the model too simple, causing underfitting.",
+          "source_quote": "Small C (strong regularization): model too simple → underfitting",
+          "slide_support": "text",
+          "slide_page": 33,
+          "slide_quote": "High regularization → model becomes simpler → may underfit",
+          "slide_note": ""
+        },
+        {
+          "id": "Q3.9",
+          "point": "Large C (weak regularization) causes overfitting: training accuracy keeps rising while validation accuracy falls.",
+          "point_slides": "Large C (low regularization) makes the model complex, so it may overfit.",
+          "source_quote": "training accuracy keeps rising but validation accuracy falls",
+          "slide_support": "partial",
+          "slide_page": 33,
+          "slide_quote": "Low regularization → model becomes complex → may overfit",
+          "slide_note": "'validation accuracy falls' is only visible in the slide 31 chart"
+        },
+        {
+          "id": "Q3.10",
+          "point": "The sweet spot is around C = 0.1, where validation accuracy peaks.",
+          "source_quote": "around C = 0.1, where validation accuracy peaks",
+          "slide_support": "text",
+          "slide_page": 33,
+          "slide_quote": "the best performance is observed around C = 0.1",
+          "slide_note": ""
+        }
+      ]
+    },
+    {
+      "id": "Q4",
+      "title": "Fine-tuning models via grid search",
+      "key_points": [
+        {
+          "id": "Q4.1",
+          "point": "Model parameters (e.g. logistic regression weights) are learned from the training data.",
+          "source_quote": "Model parameters are learned from the training data",
+          "slide_support": "text",
+          "slide_page": 34,
+          "slide_quote": "Model parameters → learned from data",
+          "slide_note": ""
+        },
+        {
+          "id": "Q4.2",
+          "point": "Hyperparameters (e.g. C, SVM kernel and gamma, tree depth) are set before training.",
+          "source_quote": "Hyperparameters are set before training",
+          "slide_support": "text",
+          "slide_page": 34,
+          "slide_quote": "Hyperparameters → set manually before training",
+          "slide_note": ""
+        },
+        {
+          "id": "Q4.3",
+          "point": "Grid search is a brute-force exhaustive search over every combination of the listed values.",
+          "source_quote": "brute-force exhaustive search",
+          "slide_support": "text",
+          "slide_page": 35,
+          "slide_quote": "Grid search is a brute-force exhaustive search paradigm",
+          "slide_note": ""
+        },
+        {
+          "id": "Q4.4",
+          "point": "Each combination is scored with cross-validation and the best-scoring one is kept.",
+          "source_quote": "evaluates the model for every combination using cross-validation, keeping the combination with the best score",
+          "slide_support": "text",
+          "slide_page": 34,
+          "slide_quote": "It tests multiple parameter settings using cross-validation to find the configuration that gives the highest model performance",
+          "slide_note": ""
+        },
+        {
+          "id": "Q4.5",
+          "point": "Slide example: 8 linear + 64 RBF combinations = 72 combinations × 10 folds = 720 model fits.",
+          "source_quote": "Total 72 combinations × 10 folds = 720 model fits",
+          "slide_support": "not_in_slides",
+          "slide_page": null,
+          "slide_quote": null,
+          "slide_note": "the 72-combination / 720-fit count is the reference's own arithmetic; the grid is only in a code screenshot"
+        },
+        {
+          "id": "Q4.6",
+          "point": "Best result: linear kernel, C = 0.1, CV accuracy 97.8%, independent test accuracy 96.5%.",
+          "point_slides": "Grid search found a linear SVM with C = 0.1, reaching 97.8% cross-validation accuracy.",
+          "source_quote": "linear kernel, C = 0.1, CV accuracy 97.8%; independent test accuracy 96.5%",
+          "slide_support": "partial",
+          "slide_page": 36,
+          "slide_quote": "Linear SVM with 'clf__C = 0.1' achieved 97.8% accuracy",
+          "slide_note": "test accuracy 96.5% is only in the slide 37 screenshot"
+        },
+        {
+          "id": "Q4.7",
+          "point": "Nested CV: the inner loop tunes hyperparameters and the outer loop scores the tuned model on unseen folds.",
+          "source_quote": "The inner loop tunes hyperparameters; the outer loop scores the tuned model on folds it never saw",
+          "slide_support": "text",
+          "slide_page": 38,
+          "slide_quote": "Inner loop → performs grid search (tunes hyperparameters)",
+          "slide_note": ""
+        },
+        {
+          "id": "Q4.8",
+          "point": "Nested CV comparison: SVM 0.965 ± 0.025 vs. decision tree 0.921 ± 0.029, so the SVM should generalise better.",
+          "source_quote": "the SVM is expected to generalise better",
+          "slide_support": "image_only",
+          "slide_page": 42,
+          "slide_quote": null,
+          "slide_note": "both nested-CV scores are only in code screenshots (slides 41–42)"
+        },
+        {
+          "id": "Q4.9",
+          "point": "Cost: the search is exhaustive, so computation grows quickly with grid size (n_jobs=-1 parallelises it).",
+          "source_quote": "computation grows quickly with the grid size",
+          "slide_support": "not_in_slides",
+          "slide_page": null,
+          "slide_quote": null,
+          "slide_note": "slides don't discuss grid-search cost"
+        }
+      ]
+    },
+    {
+      "id": "Q5",
+      "title": "Pipelines: streamlining workflows, reducing errors, improving reproducibility",
+      "key_points": [
+        {
+          "id": "Q5.1",
+          "point": "A Pipeline chains preprocessing and modelling steps into one workflow object.",
+          "source_quote": "automates multiple preprocessing and modelling steps into one workflow object",
+          "slide_support": "text",
+          "slide_page": 3,
+          "slide_quote": "automates multiple preprocessing and modeling steps into a single workflow",
+          "slide_note": ""
+        },
+        {
+          "id": "Q5.2",
+          "point": "Slide example: standardise features, compress 30 features to 2 with PCA, then train logistic regression.",
+          "source_quote": "compressed from 30 to 2 dimensions with PCA",
+          "slide_support": "text",
+          "slide_page": 6,
+          "slide_quote": "compress our data from the initial 30 dimensions onto a lower two-dimensional subspace",
+          "slide_note": ""
+        },
+        {
+          "id": "Q5.3",
+          "point": "Intermediate steps are transformers and the last step is an estimator.",
+          "source_quote": "Intermediate steps = transformers; last step = estimator",
+          "slide_support": "text",
+          "slide_page": 8,
+          "slide_quote": "The intermediate steps in a pipeline constitute scikit-learn transformers, and the last step is an estimator",
+          "slide_note": ""
+        },
+        {
+          "id": "Q5.4",
+          "point": "On fit, each transformer is fitted and transforms the data in turn, then the estimator is fitted.",
+          "source_quote": "StandardScaler fit & transform → PCA fit & transform → LogisticRegression fit",
+          "slide_support": "text",
+          "slide_page": 8,
+          "slide_quote": "the StandardScaler performed fit and transform on the training data",
+          "slide_note": ""
+        },
+        {
+          "id": "Q5.5",
+          "point": "On predict/score, the fitted steps only transform the test data before the model predicts.",
+          "source_quote": "the fitted steps only transform the test data, then the model predicts",
+          "slide_support": "image_only",
+          "slide_page": 9,
+          "slide_quote": null,
+          "slide_note": "the predict path (transform only) is shown only in the slide 9 figure"
+        },
+        {
+          "id": "Q5.6",
+          "point": "Prevents data leakage: scaler and PCA learn their parameters only from training data.",
+          "source_quote": "learn their parameters only from training data",
+          "slide_support": "not_in_slides",
+          "slide_page": null,
+          "slide_quote": null,
+          "slide_note": "slides don't mention data leakage for pipelines"
+        },
+        {
+          "id": "Q5.7",
+          "point": "No forgotten or mis-ordered steps: the same sequence runs every time.",
+          "source_quote": "No forgotten or mis-ordered steps",
+          "slide_support": "not_in_slides",
+          "slide_page": null,
+          "slide_quote": null,
+          "slide_note": ""
+        },
+        {
+          "id": "Q5.8",
+          "point": "With cross-validation tools, preprocessing is refitted inside each fold.",
+          "source_quote": "refits preprocessing inside each fold",
+          "slide_support": "not_in_slides",
+          "slide_page": null,
+          "slide_quote": null,
+          "slide_note": ""
+        },
+        {
+          "id": "Q5.9",
+          "point": "Reproducibility: the whole workflow lives in one object with fixed settings (random_state=1).",
+          "source_quote": "entire workflow lives in one object",
+          "slide_support": "not_in_slides",
+          "slide_page": null,
+          "slide_quote": null,
+          "slide_note": "slides don't make the reproducibility argument"
+        },
+        {
+          "id": "Q5.10",
+          "point": "Hyperparameters of any step can be set or searched by name, e.g. 'clf__C'.",
+          "source_quote": "Hyperparameters of any step can be set or searched by name",
+          "slide_support": "text",
+          "slide_page": 32,
+          "slide_quote": "use 'clf__C' to access the Logistic Regression parameter",
+          "slide_note": ""
+        }
+      ]
+    },
+    {
+      "id": "Q6",
+      "title": "Model validation vs. testing",
+      "key_points": [
+        {
+          "id": "Q6.1",
+          "point": "Validation happens during development to choose the best model and hyperparameters.",
+          "source_quote": "Validation happens during model development to choose the best model and hyperparameters",
+          "slide_support": "text",
+          "slide_page": 76,
+          "slide_quote": "used during model development to select the best model and hyperparameters",
+          "slide_note": ""
+        },
+        {
+          "id": "Q6.2",
+          "point": "Testing happens after the model is chosen, to measure final performance on unseen data.",
+          "source_quote": "testing happens after the model is chosen, to measure its final performance on unseen data",
+          "slide_support": "text",
+          "slide_page": 76,
+          "slide_quote": "done after model selection to evaluate final performance on unseen data",
+          "slide_note": ""
+        },
+        {
+          "id": "Q6.3",
+          "point": "Validation uses a validation set (3-way hold-out) or k-fold cross-validation on the training data.",
+          "source_quote": "Uses a validation set (3-way hold-out) or k-fold cross-validation on the training data",
+          "slide_support": "text",
+          "slide_page": 12,
+          "slide_quote": "Validation set → used to tune and select the best model",
+          "slide_note": ""
+        },
+        {
+          "id": "Q6.4",
+          "point": "Validation is used repeatedly (train → score → tune → retrain).",
+          "source_quote": "Used repeatedly",
+          "slide_support": "image_only",
+          "slide_page": 12,
+          "slide_quote": null,
+          "slide_note": "the iterative train/tune loop is only in the slide 12 figure"
+        },
+        {
+          "id": "Q6.5",
+          "point": "The test set is used only once, after selection, for a final unbiased estimate.",
+          "source_quote": "Used only once, after selection, to give a final unbiased estimate of generalisation",
+          "slide_support": "text",
+          "slide_page": 12,
+          "slide_quote": "Test set → used only once, to give a final unbiased estimate",
+          "slide_note": ""
+        },
+        {
+          "id": "Q6.6",
+          "point": "Before final testing, the chosen model is retrained on all available training data (train + validation).",
+          "source_quote": "retrained on all available training data (train + validation)",
+          "slide_support": "text",
+          "slide_page": 76,
+          "slide_quote": "retrain it on all data (train + validation) before final testing",
+          "slide_note": ""
+        },
+        {
+          "id": "Q6.7",
+          "point": "Testing continues in production to monitor performance drift over time.",
+          "source_quote": "to monitor performance drift over time",
+          "slide_support": "text",
+          "slide_page": 76,
+          "slide_quote": "either in production or offline to monitor performance drift",
+          "slide_note": ""
+        },
+        {
+          "id": "Q6.8",
+          "point": "Test results must not be used to change the model (validation results do drive changes).",
+          "point_slides": "Training, validation and test sets must be kept separate to avoid data leakage and misleading results.",
+          "source_quote": "must not be used to change the model",
+          "slide_support": "partial",
+          "slide_page": 76,
+          "slide_quote": "Always keep training, validation, and testing sets separate to avoid data leakage",
+          "slide_note": "slides don't say test results must not change the model"
+        },
+        {
+          "id": "Q6.9",
+          "point": "Reusing test data while tuning makes the test score optimistically biased.",
+          "point_slides": "Reusing the same test data multiple times can lead to overfitting, as the model indirectly learns from it.",
+          "source_quote": "test score becomes optimistically biased",
+          "slide_support": "partial",
+          "slide_page": 11,
+          "slide_quote": "If the same test data is reused multiple times, it may lead to overfitting",
+          "slide_note": "slides say 'overfitting', not 'optimistically biased'"
+        },
+        {
+          "id": "Q6.10",
+          "point": "Slide example: validation gave CV accuracy 0.950 ± 0.029 and best C = 0.1; testing gave test accuracy 0.965.",
+          "source_quote": "test accuracy 0.965",
+          "slide_support": "image_only",
+          "slide_page": 37,
+          "slide_quote": null,
+          "slide_note": "0.950 ± 0.029 and 0.965 are only in code screenshots"
+        }
+      ]
+    },
+    {
+      "id": "Q7",
+      "title": "Ranking metrics and their importance",
+      "key_points": [
+        {
+          "id": "Q7.1",
+          "point": "Ranking evaluates how well a system orders items by relevance, with the most relevant at the top.",
+          "source_quote": "evaluates how well a system orders items",
+          "slide_support": "text",
+          "slide_page": 64,
+          "slide_quote": "Ranking evaluates how well a system orders items",
+          "slide_note": ""
+        },
+        {
+          "id": "Q7.2",
+          "point": "The system assigns a numeric score to each item and sorts by score.",
+          "source_quote": "assigns a numeric score to each item and sorts by score",
+          "slide_support": "text",
+          "slide_page": 64,
+          "slide_quote": "The system assigns a numeric score (not just a class label) to each item",
+          "slide_note": ""
+        },
+        {
+          "id": "Q7.3",
+          "point": "Applications: search engines and recommendation systems.",
+          "source_quote": "search engines (ranking web results) and recommendation systems",
+          "slide_support": "text",
+          "slide_page": 64,
+          "slide_quote": "Search Engines — Ranking web results",
+          "slide_note": ""
+        },
+        {
+          "id": "Q7.4",
+          "point": "Precision, recall and F1 are position-blind: they treat all retrieved items equally.",
+          "source_quote": "they treat all retrieved items equally",
+          "slide_support": "text",
+          "slide_page": 65,
+          "slide_quote": "Precision and recall treat all retrieved items equally",
+          "slide_note": ""
+        },
+        {
+          "id": "Q7.5",
+          "point": "Users care most about the top few results, so ranking metrics reward putting relevant items first.",
+          "source_quote": "the top few answers matter much more",
+          "slide_support": "text",
+          "slide_page": 65,
+          "slide_quote": "the top few answers matter much more than answers that are lower down on the list",
+          "slide_note": ""
+        },
+        {
+          "id": "Q7.6",
+          "point": "CG is the sum of graded relevance scores and ignores order.",
+          "source_quote": "CG = sum of relevance scores (ignores order)",
+          "slide_support": "text",
+          "slide_page": 67,
+          "slide_quote": "The Cumulative Gain is the sum of these relevance scores",
+          "slide_note": ""
+        },
+        {
+          "id": "Q7.7",
+          "point": "DCG divides each relevance by log₂(position + 1), so lower positions count less.",
+          "source_quote": "DCG = each relevance divided by log",
+          "slide_support": "image_only",
+          "slide_page": 68,
+          "slide_quote": null,
+          "slide_note": "the DCG formula and worked example are images"
+        },
+        {
+          "id": "Q7.8",
+          "point": "NDCG = DCG / IDCG (DCG of the ideal ordering), between 0 and 1.",
+          "point_slides": "IDCG is the DCG of the documents sorted in descending order of relevance (the ideal ranking).",
+          "source_quote": "NDCG = DCG / IDCG, between 0 and 1",
+          "slide_support": "partial",
+          "slide_page": 69,
+          "slide_quote": "calculate DCG to get the Ideal Discounted Cumulative Gain (IDCG)",
+          "slide_note": "NDCG = DCG / IDCG and the 0–1 range are only in the slide 70 image"
+        },
+        {
+          "id": "Q7.9",
+          "point": "Slide example: relevances 3, 2, 0, 0, 1 give NDCG ≈ 0.98, close to ideal.",
+          "source_quote": "NDCG ≈ 0.98",
+          "slide_support": "image_only",
+          "slide_page": 70,
+          "slide_quote": null,
+          "slide_note": "nDCG ≈ 0.98 is only in the slide 70 image"
+        },
+        {
+          "id": "Q7.10",
+          "point": "ROC-AUC measures how well scores rank positives above negatives across all thresholds.",
+          "point_slides": "ROC curves evaluate how well a classifier distinguishes between classes across thresholds.",
+          "source_quote": "scores rank positives above negatives across all thresholds",
+          "slide_support": "partial",
+          "slide_page": 53,
+          "slide_quote": "how well a classifier distinguishes between classes",
+          "slide_note": "slides present ROC under classification, not as a ranking metric"
+        }
+      ]
+    },
+    {
+      "id": "Q8",
+      "title": "Bootstrapping and Jackknife",
+      "key_points": [
+        {
+          "id": "Q8.1",
+          "point": "Both are resampling methods: build many subsets, compute the statistic on each, and use the spread of the results.",
+          "source_quote": "they build many subsets of the original data, compute it on each, and use the spread of the results",
+          "slide_support": "text",
+          "slide_page": 74,
+          "slide_quote": "A resampling method that creates multiple datasets",
+          "slide_note": ""
+        },
+        {
+          "id": "Q8.2",
+          "point": "Bootstrap samples with replacement, usually to the same size n.",
+          "source_quote": "sampling with replacement from the original data",
+          "slide_support": "text",
+          "slide_page": 74,
+          "slide_quote": "sampling (with replacement) from the original data",
+          "slide_note": ""
+        },
+        {
+          "id": "Q8.3",
+          "point": "Bootstrap: the average of the estimates is the accuracy estimate; their spread gives variance / standard error and confidence intervals.",
+          "point_slides": "Bootstrap is used to estimate parameters such as the mean, variance or confidence intervals.",
+          "source_quote": "Their average is the accuracy estimate, and their spread gives the variance / standard error and confidence intervals",
+          "slide_support": "partial",
+          "slide_page": 74,
+          "slide_quote": "Used to estimate parameters like mean, variance, or confidence intervals",
+          "slide_note": "slides don't say the average is the accuracy estimate or mention standard error"
+        },
+        {
+          "id": "Q8.4",
+          "point": "Jackknife samples without replacement, leaving out exactly one observation per subset.",
+          "source_quote": "leaves out exactly one observation",
+          "slide_support": "text",
+          "slide_page": 74,
+          "slide_quote": "Each subset leaves out one observation at a time",
+          "slide_note": ""
+        },
+        {
+          "id": "Q8.5",
+          "point": "n observations give n jackknife subsets of size n − 1.",
+          "source_quote": "n observations give n subsets of size n − 1",
+          "slide_support": "image_only",
+          "slide_page": 75,
+          "slide_quote": null,
+          "slide_note": "subset sizes are only shown in the slide 75 diagram"
+        },
+        {
+          "id": "Q8.6",
+          "point": "Jackknife estimates are averaged to reduce bias.",
+          "source_quote": "averaged to reduce bias",
+          "slide_support": "text",
+          "slide_page": 74,
+          "slide_quote": "Estimates are averaged to reduce bias",
+          "slide_note": ""
+        },
+        {
+          "id": "Q8.7",
+          "point": "Jackknife shows how sensitive the model is to individual observations.",
+          "source_quote": "how sensitive the model is to individual observations",
+          "slide_support": "not_in_slides",
+          "slide_page": null,
+          "slide_quote": null,
+          "slide_note": ""
+        },
+        {
+          "id": "Q8.8",
+          "point": "Bootstrap is random; jackknife is deterministic.",
+          "source_quote": "Random Deterministic Random fold assignment",
+          "slide_support": "not_in_slides",
+          "slide_page": null,
+          "slide_quote": null,
+          "slide_note": ""
+        },
+        {
+          "id": "Q8.9",
+          "point": "Low spread across resamples means a stable, reliable model; high spread signals high variance.",
+          "point_slides": "Bootstrap and jackknife help estimate model stability and reliability.",
+          "source_quote": "Low spread across resamples → stable, reliable model",
+          "slide_support": "partial",
+          "slide_page": 74,
+          "slide_quote": "help in estimating model stability and reliability",
+          "slide_note": "slides don't link low/high spread to stability/variance"
+        },
+        {
+          "id": "Q8.10",
+          "point": "A single hold-out score can be lucky or unlucky; resampling shows the range of likely performance.",
+          "source_quote": "A single hold-out score can be lucky or unlucky",
+          "slide_support": "not_in_slides",
+          "slide_page": null,
+          "slide_quote": null,
+          "slide_note": ""
+        }
+      ]
+    },
+    {
+      "id": "Q9",
+      "title": "Hold-out validation vs. K-Fold Cross-Validation",
+      "key_points": [
+        {
+          "id": "Q9.1",
+          "point": "Hold-out splits the data into a training set (to train) and a test set (to estimate performance on unseen data).",
+          "source_quote": "Training set → used to train the model",
+          "slide_support": "text",
+          "slide_page": 11,
+          "slide_quote": "Training set → used to train the model",
+          "slide_note": ""
+        },
+        {
+          "id": "Q9.2",
+          "point": "For model selection, a three-way split adds a validation set to tune and select the best model.",
+          "source_quote": "Validation set → tune and select the best model",
+          "slide_support": "text",
+          "slide_page": 12,
+          "slide_quote": "Validation set → used to tune and select the best model",
+          "slide_note": ""
+        },
+        {
+          "id": "Q9.3",
+          "point": "Hold-out advantage: simple and fast, with one model fit.",
+          "point_slides": "Hold-out is a simple and common approach to evaluating model performance.",
+          "source_quote": "Simple and fast — one model fit",
+          "slide_support": "partial",
+          "slide_page": 11,
+          "slide_quote": "A simple and common approach to evaluate model performance",
+          "slide_note": "'fast, one model fit' isn't in the slides"
+        },
+        {
+          "id": "Q9.4",
+          "point": "Hold-out suits very large datasets.",
+          "source_quote": "Good for very large datasets",
+          "slide_support": "not_in_slides",
+          "slide_page": null,
+          "slide_quote": null,
+          "slide_note": ""
+        },
+        {
+          "id": "Q9.5",
+          "point": "Hold-out disadvantage: the result depends on how the data is split, so the estimate is unstable / high-variance.",
+          "source_quote": "Result depends on how the data is split → unstable, high-variance estimate",
+          "slide_support": "text",
+          "slide_page": 13,
+          "slide_quote": "can give unstable results since performance depends on how the data is split",
+          "slide_note": ""
+        },
+        {
+          "id": "Q9.6",
+          "point": "Hold-out disadvantage: fewer samples are used for training.",
+          "source_quote": "Fewer samples for training",
+          "slide_support": "not_in_slides",
+          "slide_page": null,
+          "slide_quote": null,
+          "slide_note": ""
+        },
+        {
+          "id": "Q9.7",
+          "point": "K-fold advantage: every sample is used for both training and testing (each tested exactly once).",
+          "source_quote": "Every sample is used for both training and testing",
+          "slide_support": "text",
+          "slide_page": 14,
+          "slide_quote": "Each data point is used for both training and testing exactly once",
+          "slide_note": ""
+        },
+        {
+          "id": "Q9.8",
+          "point": "K-fold gives a mean and a spread (e.g. 0.950 ± 0.029).",
+          "point_slides": "K-fold averages model performance across k independent folds.",
+          "source_quote": "Gives mean and spread",
+          "slide_support": "partial",
+          "slide_page": 14,
+          "slide_quote": "Model performance is averaged across k independent folds",
+          "slide_note": "the spread (± std) is only in code screenshots"
+        },
+        {
+          "id": "Q9.9",
+          "point": "K-fold disadvantage: k model fits means more computation.",
+          "source_quote": "k model fits → more computation",
+          "slide_support": "text",
+          "slide_page": 16,
+          "slide_quote": "Increasing k lowers bias but increases computation time",
+          "slide_note": ""
+        },
+        {
+          "id": "Q9.10",
+          "point": "Best practice: tune with k-fold CV on the training set, retrain on the full training set, then evaluate once on the hold-out test set.",
+          "source_quote": "tune with k-fold CV on the training set, retrain the best model on the full training set, then evaluate once on the hold-out test set",
+          "slide_support": "text",
+          "slide_page": 14,
+          "slide_quote": "After tuning, the model is retrained on the full training set and tested once on an independent test set",
+          "slide_note": ""
+        }
+      ]
+    },
+    {
+      "id": "Q10",
+      "title": "Performance evaluation metrics and how to select them",
+      "key_points": [
+        {
+          "id": "Q10.1",
+          "point": "The right metric depends on what the model outputs, which errors are costly, and the data (class balance, outliers).",
+          "source_quote": "The right metric depends on what the model outputs",
+          "slide_support": "not_in_slides",
+          "slide_page": null,
+          "slide_quote": null,
+          "slide_note": "the reference's own synthesis"
+        },
+        {
+          "id": "Q10.2",
+          "point": "Identify the task: class labels → classification metrics, continuous values → regression metrics, ordered results → ranking metrics such as NDCG.",
+          "source_quote": "ordered results → ranking metrics such as NDCG",
+          "slide_support": "not_in_slides",
+          "slide_page": null,
+          "slide_quote": null,
+          "slide_note": "the task → metric-family rule is the reference's synthesis"
+        },
+        {
+          "id": "Q10.3",
+          "point": "If missing a positive is costly (e.g. a malignant tumour), prioritise recall / TPR.",
+          "point_slides": "In tumour diagnosis, the main concern is detecting malignant tumours.",
+          "source_quote": "prioritise recall / TPR",
+          "slide_support": "partial",
+          "slide_page": 49,
+          "slide_quote": "we are more concerned about the detection of malignant tumors",
+          "slide_note": "slides don't state 'prioritise recall'"
+        },
+        {
+          "id": "Q10.4",
+          "point": "If a false alarm is costly, prioritise precision / low FPR.",
+          "point_slides": "It is also important to reduce benign tumours wrongly classified as malignant (false positives).",
+          "source_quote": "prioritise precision / low FPR",
+          "slide_support": "partial",
+          "slide_page": 49,
+          "slide_quote": "it is also important to decrease the number of benign tumors that were incorrectly classified as malignant",
+          "slide_note": "slides don't state 'prioritise precision / low FPR'"
+        },
+        {
+          "id": "Q10.5",
+          "point": "If both errors matter, use the F1-score.",
+          "source_quote": "Both matter → F1-score",
+          "slide_support": "text",
+          "slide_page": 50,
+          "slide_quote": "often a combination of precision and recall is used, the so-called F1-score",
+          "slide_note": ""
+        },
+        {
+          "id": "Q10.6",
+          "point": "Balanced classes: accuracy is fine; imbalanced: use TPR, FPR, precision, recall, F1, ROC-AUC.",
+          "point_slides": "TPR and FPR are especially useful for imbalanced class problems.",
+          "source_quote": "Imbalanced → TPR, FPR, precision, recall, F1, ROC-AUC",
+          "slide_support": "partial",
+          "slide_page": 49,
+          "slide_quote": "especially useful for imbalanced class problems",
+          "slide_note": "slides don't give the balanced → accuracy rule"
+        },
+        {
+          "id": "Q10.7",
+          "point": "With outliers in regression, prefer median / quantiles of errors or median-based MAPE, because RMSE is outlier-sensitive.",
+          "source_quote": "RMSE is mean-based and sensitive to outliers",
+          "slide_support": "text",
+          "slide_page": 72,
+          "slide_quote": "RMSE (Root Mean Squared Error) is widely used but sensitive to outliers",
+          "slide_note": ""
+        },
+        {
+          "id": "Q10.8",
+          "point": "If the decision threshold is not fixed, compare models with ROC / AUC.",
+          "point_slides": "ROC curves plot TPR against FPR at different classification thresholds.",
+          "source_quote": "If the decision threshold is not fixed, use ROC / AUC",
+          "slide_support": "partial",
+          "slide_page": 53,
+          "slide_quote": "at different thresholds",
+          "slide_note": "slides don't give the 'threshold not fixed → ROC/AUC' rule"
+        },
+        {
+          "id": "Q10.9",
+          "point": "Use the chosen metric everywhere, e.g. as scoring= in cross_val_score and GridSearchCV.",
+          "source_quote": "Use the chosen metric everywhere",
+          "slide_support": "text",
+          "slide_page": 52,
+          "slide_quote": "we can use a different scoring metric other than accuracy in GridSearch via the scoring parameter",
+          "slide_note": ""
+        },
+        {
+          "id": "Q10.10",
+          "point": "Report more than one metric (e.g. accuracy 0.965 with precision 0.976, recall 0.952, F1 0.964).",
+          "source_quote": "Report more than one",
+          "slide_support": "not_in_slides",
+          "slide_page": null,
+          "slide_quote": null,
+          "slide_note": ""
+        }
+      ]
+    }
+  ],
+  "slides": "module 4.pdf (Unit IV – Model Evaluation and Hyper-parameter Tuning, 77 slides)",
+  "slide_support_levels": {
+    "text": "stated in the slides' text layer (slide_quote is verbatim from slide_page)",
+    "partial": "the slides' text states part of it; slide_note says what is missing. `point` keeps the original reference wording (full-reference score); `point_slides` is trimmed to what the slides support (slide-answerable score)",
+    "image_only": "only in a slide image (screenshot, chart, formula), which the app cannot extract",
+    "not_in_slides": "not in the slides at all; the reference answer added it"
+  }
+}

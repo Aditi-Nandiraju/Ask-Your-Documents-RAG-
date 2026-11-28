@@ -1,0 +1,10 @@
+{"id": "Q1", "question": "Explain K-Fold Cross-Validation and how it improves on hold-out validation."}
+{"id": "Q2", "question": "Why are model performance measures important? Compare classification and regression metrics."}
+{"id": "Q3", "question": "How are learning curves and validation curves used to debug algorithms?"}
+{"id": "Q4", "question": "Explain how grid search is used to fine-tune machine learning models."}
+{"id": "Q5", "question": "How do pipelines streamline workflows, reduce errors and improve reproducibility?"}
+{"id": "Q6", "question": "Differentiate between model validation and model testing."}
+{"id": "Q7", "question": "What are ranking metrics and why are they important?"}
+{"id": "Q8", "question": "Explain bootstrapping and the jackknife method in model evaluation."}
+{"id": "Q9", "question": "Compare hold-out validation with K-Fold Cross-Validation."}
+{"id": "Q10", "question": "Describe performance evaluation metrics and how to select appropriate ones."}
