@@ -39,13 +39,18 @@ locally.
 2. Text is split into overlapping chunks (~1000 chars, 150 char overlap) via a
    dependency-free recursive splitter (`backend/app/chunker.py`).
 3. Each chunk is embedded locally by Ollama (`nomic-embed-text`) and stored in
-   a persistent Chroma collection along with its source filename and page number.
+   a persistent Chroma collection (`chunks`, cosine distance) with its source
+   filename, page number and chunk position (`chunk_index`). Chunk ids are
+   `<filename>::<chunk_index>`, so re-uploading a file replaces its chunks
+   instead of duplicating them.
 4. On a question, the question itself is embedded, the top-k most similar
    chunks are retrieved, and those chunks are stuffed into a prompt sent to
-   a local chat model (`qwen2.5`) which is instructed to answer **only** from
-   the provided excerpts.
-5. The answer streams back to the UI via Server-Sent Events, and the retrieved
-   chunks are shown as citations ("marginalia") next to the answer.
+   a local chat model (`qwen2.5`) as numbered excerpts `[1]..[k]`. The model is
+   instructed to answer **only** from them and to cite the excerpt numbers it used.
+5. The answer streams back to the UI via Server-Sent Events. The retrieved
+   chunks are shown as numbered citations ("marginalia") next to the answer;
+   the final `done` event lists which numbers the answer actually cited and
+   the per-stage timings (`embed_ms`, `search_ms`, `generate_ms`).
 
 ## Prerequisites
 
@@ -104,8 +109,72 @@ Open `http://localhost:5173`.
 2. Once it's indexed, ask a question in the chat box.
 3. Click a document in the sidebar to restrict questions to just that file,
    or click it again to search your whole library.
-4. Each answer shows the passages it was grounded in in the right-hand margin,
-   with a relevance score.
+4. Each answer cites passages as `[1]`, `[2]`… which match the numbered passages
+   in the right-hand margin (file · page · chunk · relevance). Passages the
+   answer didn't cite are dimmed.
+
+> Upgrading from an earlier version: chunks now live in a new `chunks`
+> collection, so re-upload your documents once.
+
+## Evaluation
+
+`backend/eval/evaluate.py` measures retrieval quality and latency for different
+chunk sizes. Write a questions file (JSONL, one per line) where each question
+names the document and the passage that contains its answer. See
+`backend/eval/questions.example.jsonl`:
+
+```json
+{"question": "...", "document": "cloud computing.pdf", "passage": "text that contains the answer"}
+```
+
+Then, from `backend/`:
+
+```bash
+python eval/evaluate.py --questions eval/questions.jsonl --docs-dir uploads
+# options: --chunk-tokens 300 800   --top-k 5   --no-llm (retrieval only, fast)
+```
+
+For each chunk size it builds a separate index (in `backend/eval_chroma_db/`, so
+the app's own store is untouched), runs every question through the real
+pipeline, and reports hit rate@5, hit rate@1, MRR, and median/p95 latency for
+each stage. Per-question details go to `backend/eval/results/`.
+
+- **Correct chunk**: a chunk of the named document that contains at least 50%
+  of the passage as one contiguous run of words, after lowercasing and
+  ignoring punctuation and line breaks. Questions whose passage matches no
+  chunk are listed and left out of the hit rate.
+- **Tokens**: the chunker counts characters, so token targets are converted
+  using a characters-per-token ratio measured on your documents with the
+  embedding model's tokenizer. The report also shows measured tokens per chunk.
+- **Page cap**: chunks never cross a page boundary. The `% chunks = whole page`
+  row shows how often a page was shorter than the chunk size.
+
+### Answer quality
+
+`backend/eval/evaluate_answers.py` scores the answers themselves against a
+reference-answer PDF, in three stages run from `backend/`:
+
+```bash
+# 1. Check the key-point checklist (eval/answer_quality/keypoints.json) against the reference
+python eval/evaluate_answers.py verify --reference path/to/reference_answers.pdf --slides path/to/slides.pdf
+# 2. Index ONLY the slides and answer every question with the app pipeline
+python eval/evaluate_answers.py run --questions eval/answer_quality/questions.jsonl     --slides path/to/slides.pdf --reference path/to/reference_answers.pdf
+# 3. Judge coverage + faithfulness; writes results/scored.json and results/report.md
+python eval/evaluate_answers.py score
+```
+
+- **Coverage**: share of an answer's key points that the answer states. Each key
+  point is tagged with its `slide_support` (`text`, `partial`, `image_only`,
+  `not_in_slides`). Coverage is reported over all points and over the
+  slide-answerable ones (`text` + `partial`), since the app can't retrieve
+  content that only exists in slide images or isn't in the slides at all.
+- **Faithfulness**: share of the answer's claims (one per sentence) supported by
+  the chunks that were retrieved for it.
+- Both are judged by a local LLM (temperature 0, fixed seed, JSON schema,
+  one item per call). Every "present"/"supported" verdict must quote its
+  evidence, and the quote is string-checked against the answer or the chunk;
+  if it isn't there, the verdict doesn't count. The reference PDF is never
+  indexed: `run` refuses to index a file matching it by path or hash.
 
 ## Configuration
 
@@ -130,8 +199,12 @@ backend/
     parser.py        PDF/TXT/MD/DOCX → text (with page numbers)
     chunker.py        Recursive text splitter with overlap
     embeddings.py    Ollama embeddings client
+    indexing.py       Pages → chunks (with metadata) → embeddings
     vectorstore.py     Chroma wrapper (add / query / delete / list)
-    rag.py            Retrieval + prompt construction + generation
+    rag.py            Retrieval + citations + generation + per-stage timing
+  eval/
+    evaluate.py       Hit rate@k + latency report across chunk sizes
+    questions.example.jsonl
   requirements.txt
 frontend/
   src/
