@@ -4,6 +4,9 @@ backend/__pycache__/
 backend/app/__pycache__/
 backend/uploads/
 backend/chroma_db/
+backend/eval_chroma_db/
+backend/eval/results/
+backend/eval/answer_quality/results/
 *.pyc
 .env
 
@@ -16,3 +19,6 @@ frontend/dist/
 
 # Logs
 *.log
+
+# Eval source documents (course material, not ours to publish)
+backend/eval/answer_quality/docs/
