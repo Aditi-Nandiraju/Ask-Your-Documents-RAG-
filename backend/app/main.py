@@ -1,5 +1,3 @@
-import asyncio
-import uuid
 from pathlib import Path
 from typing import Optional
 
@@ -8,7 +6,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-from app.chunker import chunk_text
 from app.config import (
     CHUNK_OVERLAP,
     CHUNK_SIZE,
@@ -17,7 +14,7 @@ from app.config import (
     LLM_MODEL,
     UPLOAD_DIR,
 )
-from app.embeddings import embed_text
+from app.indexing import build_chunks, embed_chunks
 from app.parser import parse_document
 from app.rag import answer_question, stream_answer
 from app.vectorstore import add_chunks, delete_by_source, get_collection, list_sources
@@ -78,27 +75,19 @@ async def upload_document(file: UploadFile = File(...)):
     if not pages:
         raise HTTPException(400, "No extractable text found in this document.")
 
-    all_chunks, metadatas, ids = [], [], []
-    for page in pages:
-        for chunk in chunk_text(page["text"], CHUNK_SIZE, CHUNK_OVERLAP):
-            all_chunks.append(chunk)
-            metadatas.append({"source": file.filename, "page": page["page"]})
-            ids.append(str(uuid.uuid4()))
+    ids, all_chunks, metadatas = build_chunks(pages, file.filename, CHUNK_SIZE, CHUNK_OVERLAP)
 
     if not all_chunks:
         raise HTTPException(400, "Document produced no usable text chunks.")
 
-    sem = asyncio.Semaphore(EMBED_CONCURRENCY)
-
-    async def embed_one(text: str):
-        async with sem:
-            return await embed_text(text)
-
     try:
-        embeddings = await asyncio.gather(*(embed_one(c) for c in all_chunks))
+        embeddings = await embed_chunks(all_chunks, EMBED_CONCURRENCY)
     except RuntimeError as e:
         raise HTTPException(503, str(e))
 
+    # Re-uploading a file replaces its old chunks (the new version may have
+    # fewer chunks, so upserting by id alone could leave stale ones behind).
+    delete_by_source(collection, file.filename)
     add_chunks(collection, ids, embeddings, all_chunks, metadatas)
 
     return {
